@@ -70,7 +70,7 @@
                         <p>Please check this page again soon for service details and locations.</p>
                     </div>
                 @else
-                    <div class="gallery-grid facilities-grid" style="--desktop-columns: 3">
+                    <div class="gallery-grid facilities-grid" style="--desktop-columns: 4">
                         @foreach ($facilities as $facility)
                             <article class="facility-card reveal">
                                 <div class="gallery-item facility-image">
@@ -78,11 +78,6 @@
                                         alt="{{ $facility->name }} at Mal Bali Galeria" width="720" height="720"
                                         loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
                                         @if($loop->first) fetchpriority="high" @endif>
-                                    <div class="gallery-overlay" aria-hidden="true">
-                                        <div class="gallery-caption">
-                                            <h2>{{ $facility->name }}</h2>
-                                        </div>
-                                    </div>
                                 </div>
 
                                 <div class="facility-details">

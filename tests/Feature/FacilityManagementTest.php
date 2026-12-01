@@ -198,7 +198,9 @@ class FacilityManagementTest extends TestCase
             ->assertSee('gallery-page facilities-page', false)
             ->assertSee('promo-hero-banner', false)
             ->assertSee('gallery-grid facilities-grid', false)
+            ->assertSee('--desktop-columns: 4', false)
             ->assertSee('facility-details', false)
+            ->assertDontSee('gallery-overlay', false)
             ->assertSee('alt="Wheelchair at Mal Bali Galeria"', false);
     }
 

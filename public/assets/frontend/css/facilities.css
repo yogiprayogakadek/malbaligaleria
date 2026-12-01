@@ -34,7 +34,10 @@
 
 .skip-link:focus { transform: translateY(0); }
 
-.facilities-grid { align-items: start; }
+.facilities-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+}
 
 .facility-card {
     overflow: hidden;
@@ -58,19 +61,6 @@
 
 .facility-image:hover { transform: none; }
 
-.facility-image .gallery-overlay { padding: 1.5rem; }
-
-.facility-image .gallery-caption h2 {
-    margin: 0;
-    color: #fff;
-    font-family: "Montserrat", sans-serif;
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
-
 .facility-details { padding: 1.5rem; }
 
 .facility-details > h2 {
@@ -88,6 +78,7 @@
     font-size: .95rem;
     font-weight: 500;
     line-height: 1.6;
+    text-align: center;
 }
 
 .facility-location {
@@ -157,15 +148,18 @@
     background: #2c5f5d;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+    .facilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .facilities-grid { grid-template-columns: 1fr; }
     .facility-details { padding: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .facility-card,
     .facility-image img,
-    .gallery-overlay,
-    .gallery-caption,
     .reveal {
         animation: none !important;
         transition: none !important;
