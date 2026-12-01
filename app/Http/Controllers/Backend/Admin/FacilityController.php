@@ -87,18 +87,18 @@ class FacilityController extends Controller
                     $actions = '';
                     if (auth()->user()->can('edit facilities')) {
                         $actions .= sprintf(
-                            '<a class="btn mb-1 bg-primary-subtle text-primary" href="%s"><i class="ti ti-pencil fs-4 me-1"></i>Edit</a> ',
+                            '<a class="btn bg-primary-subtle text-primary" href="%s"><i class="ti ti-pencil fs-4 me-1"></i>Edit</a>',
                             route('admin.facilities.edit', $facility)
                         );
                     }
                     if (auth()->user()->can('delete facilities')) {
                         $actions .= sprintf(
-                            '<button type="button" class="btn mb-1 bg-danger-subtle text-danger btn-delete" data-id="%d"><i class="ti ti-trash fs-4 me-1"></i>Delete</button>',
+                            '<button type="button" class="btn bg-danger-subtle text-danger btn-delete" data-id="%d"><i class="ti ti-trash fs-4 me-1"></i>Delete</button>',
                             $facility->id
                         );
                     }
 
-                    return $actions;
+                    return '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'.$actions.'</div>';
                 })
                 ->rawColumns(['checkbox', 'image', 'information', 'sort_order', 'status', 'action'])
                 ->make(true);
