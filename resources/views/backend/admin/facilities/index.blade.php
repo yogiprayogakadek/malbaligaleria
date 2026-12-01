@@ -86,7 +86,9 @@
                 searchDelay: 500,
                 ajax: {
                     url: @json(route('admin.facilities.index')),
-                    data: data => data.status = $('#filter-status').val()
+                    data: function (data) {
+                        data.status = $('#filter-status').val();
+                    }
                 },
                 columns: [
                     { data: 'checkbox', orderable: false, searchable: false, className: 'text-center' },
