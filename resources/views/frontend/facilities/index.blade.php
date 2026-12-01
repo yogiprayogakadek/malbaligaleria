@@ -11,29 +11,58 @@
     <meta property="og:description" content="Find visitor facilities and their locations at Mal Bali Galeria.">
     <meta property="og:image" content="{{ asset('assets/images/logo.png') }}">
     <link rel="icon" href="{{ asset('assets/images/logo.png') }}" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/frontend/css/landing_v2.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/frontend/css/gallery.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/frontend/css/facilities.css') }}">
 </head>
-<body class="facilities-page">
+<body class="gallery-page facilities-page">
     <a class="skip-link" href="#main-content">Skip to facilities</a>
     @include('frontend.partials._page_loader', ['text' => 'LOADING FACILITIES...'])
-    @include('frontend.partials._dark_mode_toggle')
-    @include('frontend.partials.announcement_banner')
-    @include('frontend.partials._header')
-    @include('frontend.partials._sidebar')
 
-    <main id="main-content">
-        <section class="facilities-hero" aria-labelledby="facilities-title">
-            <div class="facilities-shell">
-                <h1 id="facilities-title">Facilities</h1>
-                <p>Services available to make your visit more comfortable.</p>
+    <div class="gallery-main">
+        @include('frontend.partials._dark_mode_toggle')
+        @include('frontend.partials.announcement_banner')
+
+        <header>
+            <div class="header-left">
+                <a href="{{ url('/') }}" class="header-logo-link header-logo-circle">
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="MBG Logo" width="40" height="30">
+                </a>
             </div>
-        </section>
+            <div class="logo">
+                <a href="{{ url('/') }}">
+                    <img src="{{ asset('assets/images/default/mbg.png') }}" alt="Mal Bali Galeria"
+                        class="header-main-logo" width="184" height="45">
+                </a>
+            </div>
+            <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </header>
 
-        <section class="facilities-section" aria-label="Available facilities">
-            <div class="facilities-shell">
+        @include('frontend.partials._sidebar')
+
+        <main id="main-content">
+            <section class="promo-hero-banner" aria-labelledby="facilities-title">
+                <div class="promo-hero-content reveal">
+                    <h1 class="promo-hero-title" id="facilities-title">Facilities</h1>
+                    <p class="promo-hero-subtitle">Services available to make your visit more comfortable.</p>
+                    <a href="{{ route('frontend.landing') }}" class="promo-hero-back">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Back to Home
+                    </a>
+                </div>
+            </section>
+
+            <section class="gallery-grid-container" aria-label="Available facilities">
                 @if ($facilities->isEmpty())
-                    <div class="facilities-empty">
+                    <div class="facilities-empty reveal">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M4 19V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11M8 6V4h8v2M3 19h18M8 11h8M8 15h5" />
                         </svg>
@@ -41,14 +70,22 @@
                         <p>Please check this page again soon for service details and locations.</p>
                     </div>
                 @else
-                    <div class="facilities-grid">
+                    <div class="gallery-grid facilities-grid" style="--desktop-columns: 3">
                         @foreach ($facilities as $facility)
-                            <article class="facility-card">
-                                <img src="{{ asset('storage/' . $facility->image_path) }}"
-                                    alt="{{ $facility->name }} at Mal Bali Galeria" width="720" height="480"
-                                    loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
-                                    @if($loop->first) fetchpriority="high" @endif>
-                                <div class="facility-card-body">
+                            <article class="facility-card reveal">
+                                <div class="gallery-item facility-image">
+                                    <img src="{{ asset('storage/' . $facility->image_path) }}"
+                                        alt="{{ $facility->name }} at Mal Bali Galeria" width="720" height="720"
+                                        loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
+                                        @if($loop->first) fetchpriority="high" @endif>
+                                    <div class="gallery-overlay" aria-hidden="true">
+                                        <div class="gallery-caption">
+                                            <h2>{{ $facility->name }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="facility-details">
                                     <h2>{{ $facility->name }}</h2>
                                     @if ($facility->caption)
                                         <p class="facility-caption">{{ $facility->caption }}</p>
@@ -70,11 +107,11 @@
                         @endforeach
                     </div>
                 @endif
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
+    </div>
 
-    @include('frontend.partials.footer_v2')
+    @include('frontend.partials.footer_v2', ['disableFooterVisitorScript' => true])
     <script src="{{ asset('assets/frontend/js/facilities.js') }}" defer></script>
 </body>
 </html>

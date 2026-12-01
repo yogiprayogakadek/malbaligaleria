@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const darkModeButton = document.getElementById("darkModeToggle");
 
     const hideLoader = () => {
-        if (!loader) return;
+        if (!loader || loader.classList.contains("hidden")) return;
         loader.classList.add("hidden");
         document.body.classList.add("loaded");
         window.setTimeout(() => loader.remove(), 500);
@@ -22,11 +22,12 @@ document.addEventListener("DOMContentLoaded", () => {
         sidebar.classList.toggle("active", open);
         document.body.classList.toggle("menu-open", open);
         menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
         if (open) closeButton?.focus();
         else menuButton.focus();
     };
 
-    menuButton?.addEventListener("click", () => setMenu(true));
+    menuButton?.addEventListener("click", () => setMenu(!sidebar?.classList.contains("active")));
     closeButton?.addEventListener("click", () => setMenu(false));
     sidebar?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenu(false)));
     document.addEventListener("keydown", event => {
@@ -38,4 +39,27 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.classList.toggle("dark-mode");
         localStorage.setItem("darkMode", document.body.classList.contains("dark-mode") ? "enabled" : "disabled");
     });
+
+    document.querySelectorAll(".facility-image").forEach(item => {
+        const image = item.querySelector("img");
+        if (!image) return;
+        if (image.complete) item.classList.add("img-loaded");
+        else image.addEventListener("load", () => item.classList.add("img-loaded"), { once: true });
+    });
+
+    const reveals = document.querySelectorAll(".reveal");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        reveals.forEach(element => element.classList.add("active"));
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("active");
+            observer.unobserve(entry.target);
+        });
+    }, { rootMargin: "0px 0px -80px" });
+
+    reveals.forEach(element => observer.observe(element));
 });

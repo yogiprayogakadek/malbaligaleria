@@ -195,6 +195,10 @@ class FacilityManagementTest extends TestCase
             ->assertDontSee('Inactive Facility')
             ->assertDontSee('Deleted Facility')
             ->assertSee('Facilities')
+            ->assertSee('gallery-page facilities-page', false)
+            ->assertSee('promo-hero-banner', false)
+            ->assertSee('gallery-grid facilities-grid', false)
+            ->assertSee('facility-details', false)
             ->assertSee('alt="Wheelchair at Mal Bali Galeria"', false);
     }
 
