@@ -14,7 +14,7 @@ class FacilityController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->ajax()) {
+        if ($request->ajax() || $request->has('draw')) {
             $query = Facility::query()
                 ->when($request->filled('status') && $request->status !== 'all', function ($query) use ($request) {
                     $query->where('is_active', $request->status === 'active');

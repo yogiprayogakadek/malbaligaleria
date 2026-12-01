@@ -76,6 +76,10 @@
                         @push('scripts')
                             <script>
                                 document.addEventListener('DOMContentLoaded', function() {
+                                    if (!document.getElementById('notification-list')) {
+                                        return;
+                                    }
+
                                     fetchNotifications();
 
                                     // Refresh every 60 seconds
@@ -96,6 +100,10 @@
                                     const badge = document.getElementById('notification-badge');
                                     const countText = document.getElementById('notification-count-text');
 
+                                    if (!badge || !countText) {
+                                        return;
+                                    }
+
                                     if (count > 0) {
                                         badge.textContent = count;
                                         badge.style.display = 'block';
@@ -110,6 +118,10 @@
                                     const list = document.getElementById('notification-list');
                                     const loading = document.getElementById('notification-loading');
                                     const empty = document.getElementById('notification-empty');
+
+                                    if (!list || !loading || !empty) {
+                                        return;
+                                    }
 
                                     // Remove existing notifications but keep loading/empty placeholders
                                     Array.from(list.children).forEach(child => {

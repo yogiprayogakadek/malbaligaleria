@@ -353,7 +353,7 @@
                             @if(auth()->user()->hasRole('superuser') || auth()->user()->hasPermissionTo('view facilities'))
                             <li class="sidebar-item">
                                 <a class="sidebar-link has-arrow {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}" href="javascript:void(0)" aria-expanded="false">
-                                    <iconify-icon icon="solar:wheelchair-line-duotone"></iconify-icon>
+                                    <i class="ti ti-wheelchair fs-6"></i>
                                     <span class="hide-menu">Facilities</span>
                                 </a>
                                 <ul aria-expanded="false" class="collapse first-level">

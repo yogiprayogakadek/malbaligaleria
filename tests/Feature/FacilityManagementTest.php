@@ -181,6 +181,22 @@ class FacilityManagementTest extends TestCase
         $this->assertSame(0, $second->fresh()->sort_order);
     }
 
+    public function test_datatable_request_returns_facilities_without_relying_on_ajax_header(): void
+    {
+        $superuser = $this->userWithRole('superuser');
+        Facility::create($this->record(['name' => 'Wheelchair']));
+
+        $this->actingAs($superuser)
+            ->get(route('admin.facilities.index', [
+                'draw' => 1,
+                'start' => 0,
+                'length' => 10,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('recordsTotal', 1)
+            ->assertJsonPath('data.0.name', 'Wheelchair');
+    }
+
     public function test_public_page_only_shows_active_facilities_in_display_order(): void
     {
         Facility::create($this->record(['name' => 'Baby Stroller', 'sort_order' => 2]));
