@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\FrontendMenu;
+use Illuminate\Database\Seeder;
 
 class FrontendMenuSeeder extends Seeder
 {
@@ -58,32 +56,39 @@ class FrontendMenuSeeder extends Seeder
                 'order' => 6,
             ],
             [
+                'name' => 'Facilities',
+                'url' => '/facilities',
+                'is_active' => true,
+                'roles' => null,
+                'order' => 7,
+            ],
+            [
                 'name' => 'Gallery',
                 'url' => '/gallery',
                 'is_active' => true,
                 'roles' => null,
-                'order' => 7,
+                'order' => 8,
             ],
             [
                 'name' => 'Careers',
                 'url' => '/career',
                 'is_active' => true,
                 'roles' => null,
-                'order' => 8,
+                'order' => 9,
             ],
             [
                 'name' => 'Contact',
                 'url' => '/#contact',
                 'is_active' => true,
                 'roles' => null,
-                'order' => 9,
+                'order' => 10,
             ],
             [
                 'name' => 'Dashboard',
                 'url' => '/admin',
                 'is_active' => true,
                 'roles' => ['admin', 'superuser'],
-                'order' => 10,
+                'order' => 11,
             ],
         ];
 

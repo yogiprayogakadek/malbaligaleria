@@ -349,6 +349,31 @@
                                 </ul>
                             </li>
                             @endif
+                            <!-- Facilities -->
+                            @if(auth()->user()->hasRole('superuser') || auth()->user()->hasPermissionTo('view facilities'))
+                            <li class="sidebar-item">
+                                <a class="sidebar-link has-arrow {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}" href="javascript:void(0)" aria-expanded="false">
+                                    <iconify-icon icon="solar:wheelchair-line-duotone"></iconify-icon>
+                                    <span class="hide-menu">Facilities</span>
+                                </a>
+                                <ul aria-expanded="false" class="collapse first-level">
+                                    <li class="sidebar-item">
+                                        <a class="sidebar-link" href="{{ route('admin.facilities.index') }}">
+                                            <span class="icon-small"></span>
+                                            <span class="hide-menu">List</span>
+                                        </a>
+                                    </li>
+                                    @if(auth()->user()->hasRole('superuser') || auth()->user()->hasPermissionTo('create facilities'))
+                                    <li class="sidebar-item">
+                                        <a class="sidebar-link" href="{{ route('admin.facilities.create') }}">
+                                            <span class="icon-small"></span>
+                                            <span class="hide-menu">Create</span>
+                                        </a>
+                                    </li>
+                                    @endif
+                                </ul>
+                            </li>
+                            @endif
                             <!-- Promo -->
                             @if(auth()->user()->hasRole('superuser') || auth()->user()->hasPermissionTo('view promo'))
                             <li class="sidebar-item">
@@ -481,7 +506,7 @@
                     @endif
 
                     <!-- SETTINGS CATEGORY -->
-                    @if(auth()->user()->hasRole('superuser') || auth()->user()->hasAnyPermission(['view settings', 'view announcements']))
+                    @if(auth()->user()->hasRole('superuser') || auth()->user()->hasRole('admin') || auth()->user()->hasAnyPermission(['view settings', 'view announcements']))
                         <li class="nav-small-cap sidebar-section-header hide-menu" data-section="section-settings">
                             <iconify-icon icon="solar:menu-dots-linear" class="mini-icon"></iconify-icon>
                             <span class="hide-menu">Settings & Tools</span>
@@ -490,6 +515,14 @@
                             </span>
                         </li>
                         <div class="sidebar-section-items" id="section-settings">
+                            @if(auth()->user()->hasRole('superuser') || auth()->user()->hasRole('admin'))
+                            <li class="sidebar-item">
+                                <a class="sidebar-link {{ request()->routeIs('admin.qr-code.*') ? 'active' : '' }}" href="{{ route('admin.qr-code.index') }}" aria-expanded="false">
+                                    <iconify-icon icon="solar:qr-code-line-duotone"></iconify-icon>
+                                    <span class="hide-menu">QR Code Generator</span>
+                                </a>
+                            </li>
+                            @endif
                             @if(auth()->user()->hasRole('superuser') || auth()->user()->hasPermissionTo('view settings'))
                             <li class="sidebar-item">
                                 <a class="sidebar-link {{ request()->routeIs('admin.mall-map.*') ? 'active' : '' }}" href="{{ route('admin.mall-map.index') }}" aria-expanded="false">

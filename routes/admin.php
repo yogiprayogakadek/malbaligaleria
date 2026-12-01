@@ -1,33 +1,35 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Backend\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Backend\Admin\ActivityController;
+use App\Http\Controllers\Backend\Admin\AnnouncementController;
+use App\Http\Controllers\Backend\Admin\BackupController;
 use App\Http\Controllers\Backend\Admin\CategoryController;
-use App\Http\Controllers\Backend\Admin\TenantController;
-use App\Http\Controllers\Backend\Admin\TenantPhotoController;
+use App\Http\Controllers\Backend\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Backend\Admin\EventController;
 use App\Http\Controllers\Backend\Admin\EventPhotoController;
+use App\Http\Controllers\Backend\Admin\FacilityController;
+use App\Http\Controllers\Backend\Admin\GalleryController;
+use App\Http\Controllers\Backend\Admin\ImageCompressionController;
+use App\Http\Controllers\Backend\Admin\IpWhitelistController;
+use App\Http\Controllers\Backend\Admin\JobApplicationController;
+use App\Http\Controllers\Backend\Admin\JobVacancyController;
+use App\Http\Controllers\Backend\Admin\LogViewerController;
+use App\Http\Controllers\Backend\Admin\MallMapController;
+use App\Http\Controllers\Backend\Admin\MediaCleanupController;
 use App\Http\Controllers\Backend\Admin\PromoController;
-use App\Http\Controllers\Backend\Admin\ActivityController;
-use App\Http\Controllers\Backend\Admin\SettingController;
-use App\Http\Controllers\Backend\Admin\AnnouncementController;
+use App\Http\Controllers\Backend\Admin\QrCodeController;
+// InventoryController moved to routes/inventory.php
 use App\Http\Controllers\Backend\Admin\RecycleBinController;
 use App\Http\Controllers\Backend\Admin\RolePermissionController;
-use App\Http\Controllers\Backend\Admin\JobVacancyController;
-use App\Http\Controllers\Backend\Admin\JobApplicationController;
+use App\Http\Controllers\Backend\Admin\SettingController;
+use App\Http\Controllers\Backend\Admin\SubdomainAccessController;
+use App\Http\Controllers\Backend\Admin\TenantController;
+use App\Http\Controllers\Backend\Admin\TenantPhotoController;
+use App\Http\Controllers\Backend\Admin\VisitorController;
+use App\Http\Controllers\Backend\FrontendMenuController;
 use App\Http\Controllers\Backend\ProfileController;
 use App\Http\Controllers\Backend\UserController;
-use App\Http\Controllers\Backend\FrontendMenuController;
-// InventoryController moved to routes/inventory.php
-use App\Http\Controllers\Backend\Admin\VisitorController;
-use App\Http\Controllers\Backend\Admin\GalleryController;
-use App\Http\Controllers\Backend\Admin\LogViewerController;
-use App\Http\Controllers\Backend\Admin\BackupController;
-use App\Http\Controllers\Backend\Admin\MediaCleanupController;
-use App\Http\Controllers\Backend\Admin\ImageCompressionController;
-use App\Http\Controllers\Backend\Admin\SubdomainAccessController;
-use App\Http\Controllers\Backend\Admin\IpWhitelistController;
-use App\Http\Controllers\Backend\Admin\MallMapController;
+use Illuminate\Support\Facades\Route;
 
 // ADMIN & SUPERUSER COMMON ROUTES
 Route::controller(AdminDashboardController::class)
@@ -183,6 +185,19 @@ Route::controller(AdminDashboardController::class)
                     Route::put('/{id}/update-sort', 'updateSort')->name('update-sort')->middleware('permission:edit gallery');
                 });
 
+            // FACILITIES
+            Route::controller(FacilityController::class)->prefix('/facilities')
+                ->name('facilities.')
+                ->group(function () {
+                    Route::get('/', 'index')->name('index')->middleware('permission:view facilities');
+                    Route::get('/create', 'create')->name('create')->middleware('permission:create facilities');
+                    Route::post('/', 'store')->name('store')->middleware('permission:create facilities');
+                    Route::get('/{facility}/edit', 'edit')->name('edit')->middleware('permission:edit facilities');
+                    Route::put('/{facility}', 'update')->name('update')->middleware('permission:edit facilities');
+                    Route::put('/{facility}/toggle-active', 'toggleActive')->name('toggle-active')->middleware('permission:edit facilities');
+                    Route::delete('/{facility}', 'destroy')->name('destroy')->middleware('permission:delete facilities');
+                });
+
             // PROMO
             Route::controller(PromoController::class)->prefix('/promo')
                 ->name('promo.')
@@ -285,6 +300,14 @@ Route::controller(AdminDashboardController::class)
                     Route::delete('/destroy', 'destroy')->name('destroy');
                 });
 
+            Route::controller(QrCodeController::class)
+                ->prefix('/qr-code')
+                ->name('qr-code.')
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/generate', 'generate')->name('generate');
+                });
+
             // Announcement
             Route::controller(AnnouncementController::class)
                 ->prefix('/announcement')
@@ -381,5 +404,3 @@ Route::middleware(['auth', 'verified', 'checkUserStatus'])
         Route::post('/save-settings', [\App\Http\Controllers\Backend\Admin\BoardScheduleController::class, 'saveSettings'])->name('save-settings');
         Route::get('/search-users', [\App\Http\Controllers\Backend\Admin\BoardScheduleController::class, 'searchUsers'])->name('search-users');
     });
-
-

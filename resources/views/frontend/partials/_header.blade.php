@@ -22,7 +22,7 @@
         <h1>Mal Bali Galeria<span>Enjoy, Play, Eat, Shop</span></h1>
     </div>
 
-    <button class="menu-btn" id="menuBtn">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>

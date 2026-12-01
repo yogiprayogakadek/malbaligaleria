@@ -114,6 +114,12 @@
                                 <span class="badge bg-danger-subtle text-danger rounded-pill ms-1 tab-count" data-type="galleries">{{ $counts['galleries'] }}</span>
                             </button>
                         </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="facilities-tab" data-bs-toggle="tab" data-bs-target="#facilities" type="button" role="tab" data-type="facilities" title="{{ $counts['facilities'] }} facilities in Recycle Bin">
+                                <i class="ti ti-wheelchair me-1"></i>Facilities
+                                <span class="badge bg-danger-subtle text-danger rounded-pill ms-1 tab-count" data-type="facilities">{{ $counts['facilities'] }}</span>
+                            </button>
+                        </li>
                     </ul>
 
                     <!-- Tab Contents -->
@@ -231,6 +237,24 @@
                                 </table>
                             </div>
                         </div>
+
+                        <div class="tab-pane fade" id="facilities" role="tabpanel">
+                            <div class="table-responsive">
+                                <table id="table-facilities" class="table table-striped table-bordered text-nowrap align-middle w-100">
+                                    <thead>
+                                        <tr>
+                                            <th width="30"><input type="checkbox" class="form-check-input select-all" aria-label="Select all facilities"></th>
+                                            <th>No.</th>
+                                            <th>Image</th>
+                                            <th>Name</th>
+                                            <th>Location</th>
+                                            <th>Deleted At</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
@@ -306,6 +330,16 @@
                         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                         { data: 'photo', name: 'photo', orderable: false, searchable: false },
                         { data: 'title', name: 'title', defaultContent: '-' },
+                        { data: 'deleted_at', name: 'deleted_at' }
+                    ]
+                },
+                facilities: {
+                    columns: [
+                        { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
+                        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+                        { data: 'image', name: 'image', orderable: false, searchable: false },
+                        { data: 'name', name: 'name' },
+                        { data: 'location', name: 'location', defaultContent: '-' },
                         { data: 'deleted_at', name: 'deleted_at' }
                     ]
                 }

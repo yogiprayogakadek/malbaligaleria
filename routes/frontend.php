@@ -1,13 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Frontend\LandingPageController;
-use App\Http\Controllers\Frontend\DirectoryController;
-use App\Http\Controllers\Frontend\PromotionPageController as PromotionController;
-use App\Http\Controllers\Frontend\NewStoreController;
-use App\Http\Controllers\Frontend\EventController as FrontendEventController;
 use App\Http\Controllers\Frontend\CareerController;
+use App\Http\Controllers\Frontend\DirectoryController;
+use App\Http\Controllers\Frontend\EventController as FrontendEventController;
+use App\Http\Controllers\Frontend\FacilityController as FrontendFacilityController;
 use App\Http\Controllers\Frontend\GalleryController as FrontendGalleryController;
+use App\Http\Controllers\Frontend\LandingPageController;
+use App\Http\Controllers\Frontend\NewStoreController;
+use App\Http\Controllers\Frontend\PromotionPageController as PromotionController;
+use Illuminate\Support\Facades\Route;
 
 // FRONTEND
 Route::controller(LandingPageController::class)->name('frontend.')->group(function () {
@@ -48,6 +49,9 @@ Route::name('frontend.')->group(function () {
     Route::prefix('/gallery')->name('gallery.')->group(function () {
         Route::get('/', [FrontendGalleryController::class, 'index'])->name('index');
     });
+
+    Route::get('/facilities', [FrontendFacilityController::class, 'index'])
+        ->name('facilities.index');
 
     Route::controller(\App\Http\Controllers\Frontend\PetPollController::class)
         ->prefix('/survei-pet-friendly')

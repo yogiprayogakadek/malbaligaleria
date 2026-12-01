@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Backend\Admin;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 
 class MediaCleanupController extends Controller
 {
     protected $directories = [
-        'tenant_images'  => 'Tenant Images',
-        'event_images'   => 'Event Photos',
+        'tenant_images' => 'Tenant Images',
+        'event_images' => 'Event Photos',
         'gallery_images' => 'Gallery Images',
-        'promo_images'   => 'Promo Banners',
-        'career/cv'      => 'CV Uploads'
+        'facility_images' => 'Facility Images',
+        'promo_images' => 'Promo Banners',
+        'career/cv' => 'CV Uploads',
     ];
 
     public function index()
@@ -25,14 +26,14 @@ class MediaCleanupController extends Controller
         $stats = [
             'total_count' => count($orphanedFiles),
             'total_size' => $this->formatBytes(array_sum(array_column($orphanedFiles, 'raw_size'))),
-            'by_category' => []
+            'by_category' => [],
         ];
 
         foreach ($this->directories as $dir => $label) {
-            $catFiles = array_filter($orphanedFiles, fn($f) => $f['category'] === $label);
+            $catFiles = array_filter($orphanedFiles, fn ($f) => $f['category'] === $label);
             $stats['by_category'][$label] = [
                 'count' => count($catFiles),
-                'size' => $this->formatBytes(array_sum(array_column($catFiles, 'raw_size')))
+                'size' => $this->formatBytes(array_sum(array_column($catFiles, 'raw_size'))),
             ];
         }
 
@@ -42,7 +43,7 @@ class MediaCleanupController extends Controller
     public function destroy(Request $request)
     {
         $request->validate([
-            'path' => 'required|string'
+            'path' => 'required|string',
         ]);
 
         $path = $request->path;
@@ -56,12 +57,13 @@ class MediaCleanupController extends Controller
             }
         }
 
-        if (!$valid) {
+        if (! $valid) {
             return response()->json(['error' => 'Invalid file path.'], 400);
         }
 
         if (Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
+
             return response()->json(['success' => 'Orphaned media file deleted successfully.']);
         }
 
@@ -91,6 +93,7 @@ class MediaCleanupController extends Controller
             DB::table('tenant_photos')->pluck('path')->toArray(),
             DB::table('event_photos')->pluck('path')->toArray(),
             DB::table('galleries')->pluck('path')->toArray(),
+            DB::table('facilities')->pluck('image_path')->toArray(),
             DB::table('promos')->whereNotNull('banner')->pluck('banner')->toArray(),
             DB::table('job_applications')->whereNotNull('cv_path')->pluck('cv_path')->toArray()
         );
@@ -98,7 +101,7 @@ class MediaCleanupController extends Controller
         // Normalize DB paths for fast lookup
         $normalizedDbPaths = [];
         foreach ($dbPaths as $path) {
-            if (!empty($path)) {
+            if (! empty($path)) {
                 $pathLower = strtolower($path);
                 $normalizedDbPaths[$pathLower] = true;
                 $normalizedDbPaths[strtolower(basename($path))] = true;
@@ -118,7 +121,7 @@ class MediaCleanupController extends Controller
                     $fileBaseLower = strtolower(basename($file));
 
                     // If file is not in database paths
-                    if (!isset($normalizedDbPaths[$fileLower]) && !isset($normalizedDbPaths[$fileBaseLower])) {
+                    if (! isset($normalizedDbPaths[$fileLower]) && ! isset($normalizedDbPaths[$fileBaseLower])) {
                         // Skip system files like .gitignore or .DS_Store
                         if ($fileBaseLower === '.gitignore' || $fileBaseLower === '.ds_store') {
                             continue;
@@ -134,7 +137,7 @@ class MediaCleanupController extends Controller
                             'size' => $this->formatBytes($size),
                             'raw_size' => $size,
                             'modified_at' => Carbon::createFromTimestamp($lastModified)->format('Y-m-d H:i:s'),
-                            'raw_time' => $lastModified
+                            'raw_time' => $lastModified,
                         ];
                     }
                 }
@@ -142,7 +145,7 @@ class MediaCleanupController extends Controller
         }
 
         // Sort by last modified date (newest first)
-        usort($orphaned, fn($a, $b) => $b['raw_time'] <=> $a['raw_time']);
+        usort($orphaned, fn ($a, $b) => $b['raw_time'] <=> $a['raw_time']);
 
         return $orphaned;
     }
@@ -155,6 +158,6 @@ class MediaCleanupController extends Controller
         $pow = min($pow, count($units) - 1);
         $bytes /= pow(1024, $pow);
 
-        return round($bytes, $precision) . ' ' . $units[$pow];
+        return round($bytes, $precision).' '.$units[$pow];
     }
 }
