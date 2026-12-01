@@ -3,6 +3,7 @@
     --facilities-muted: #516966;
     --facilities-gold: #9a6b1f;
     --facilities-card: #ffffff;
+    --facilities-divider: rgba(36, 52, 50, .14);
 }
 
 .facilities-page {
@@ -15,6 +16,7 @@
     --facilities-muted: #c4cfcc;
     --facilities-gold: #d5aa59;
     --facilities-card: #202a28;
+    --facilities-divider: rgba(241, 245, 243, .16);
 }
 
 .facilities-page.dark-mode header {
@@ -70,6 +72,7 @@
     font-size: clamp(1.45rem, 2.4vw, 1.9rem);
     line-height: 1.2;
     letter-spacing: -.02em;
+    text-align: center;
 }
 
 .facility-caption {
@@ -154,7 +157,10 @@
 
 @media (max-width: 600px) {
     .facilities-grid { grid-template-columns: 1fr; }
-    .facility-details { padding: 1.25rem; }
+    .facility-details {
+        padding: 1.25rem;
+        border-top: 1px solid var(--facilities-divider);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
