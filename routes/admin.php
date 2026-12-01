@@ -195,6 +195,9 @@ Route::controller(AdminDashboardController::class)
                     Route::get('/{facility}/edit', 'edit')->name('edit')->middleware('permission:edit facilities');
                     Route::put('/{facility}', 'update')->name('update')->middleware('permission:edit facilities');
                     Route::put('/{facility}/toggle-active', 'toggleActive')->name('toggle-active')->middleware('permission:edit facilities');
+                    Route::post('/batch-status', 'batchStatus')->name('batch-status')->middleware('permission:edit facilities');
+                    Route::post('/batch-clear-sort', 'batchClearSort')->name('batch-clear-sort')->middleware('permission:edit facilities');
+                    Route::put('/{facility}/update-sort', 'updateSort')->name('update-sort')->middleware('permission:edit facilities');
                     Route::delete('/{facility}', 'destroy')->name('destroy')->middleware('permission:delete facilities');
                 });
 

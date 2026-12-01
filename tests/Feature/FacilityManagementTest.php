@@ -135,6 +135,52 @@ class FacilityManagementTest extends TestCase
             ->assertSessionHasErrors('image');
     }
 
+    public function test_gallery_style_listing_includes_facility_information_and_batch_controls(): void
+    {
+        $superuser = $this->userWithRole('superuser');
+        $first = Facility::create($this->record([
+            'name' => 'Wheelchair',
+            'caption' => 'Mobility support for visitors.',
+            'description' => 'Available during mall operating hours.',
+            'location' => 'Information Counter',
+            'sort_order' => 4,
+        ]));
+        $second = Facility::create($this->record([
+            'name' => 'Baby Stroller',
+            'sort_order' => 5,
+        ]));
+
+        $this->actingAs($superuser)
+            ->get(route('admin.facilities.index'), ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertOk()
+            ->assertJsonFragment(['recordsTotal' => 2])
+            ->assertSee('Mobility support for visitors.', false)
+            ->assertSee('Available during mall operating hours.', false)
+            ->assertSee('Information Counter', false);
+
+        $this->actingAs($superuser)
+            ->postJson(route('admin.facilities.batch-status'), [
+                'ids' => [$first->id, $second->id],
+                'is_active' => false,
+            ])
+            ->assertOk();
+        $this->assertFalse($first->fresh()->is_active);
+        $this->assertFalse($second->fresh()->is_active);
+
+        $this->actingAs($superuser)
+            ->putJson(route('admin.facilities.update-sort', $first), ['sort_order' => 2])
+            ->assertOk();
+        $this->assertSame(2, $first->fresh()->sort_order);
+
+        $this->actingAs($superuser)
+            ->postJson(route('admin.facilities.batch-clear-sort'), [
+                'ids' => [$first->id, $second->id],
+            ])
+            ->assertOk();
+        $this->assertSame(0, $first->fresh()->sort_order);
+        $this->assertSame(0, $second->fresh()->sort_order);
+    }
+
     public function test_public_page_only_shows_active_facilities_in_display_order(): void
     {
         Facility::create($this->record(['name' => 'Baby Stroller', 'sort_order' => 2]));

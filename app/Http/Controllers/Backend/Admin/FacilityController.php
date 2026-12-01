@@ -24,14 +24,57 @@ class FacilityController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->addColumn('checkbox', function (Facility $facility) {
+                    if (! auth()->user()->can('edit facilities')) {
+                        return '';
+                    }
+
+                    return sprintf(
+                        '<input type="checkbox" class="form-check-input select-facility" value="%d" aria-label="Select %s">',
+                        $facility->id,
+                        e($facility->name)
+                    );
+                })
                 ->addColumn('image', fn (Facility $facility) => sprintf(
-                    '<img src="%s" alt="%s" width="120" height="80" class="rounded-2" style="object-fit:cover">',
+                    '<img src="%s" alt="%s" width="150" height="100" class="rounded-1" style="object-fit:cover">',
                     asset('storage/'.$facility->image_path),
                     e($facility->name)
                 ))
+                ->addColumn('information', function (Facility $facility) {
+                    $caption = $facility->caption
+                        ? '<div class="text-body-secondary mt-1">'.e($facility->caption).'</div>'
+                        : '';
+                    $location = $facility->location
+                        ? '<div class="small mt-2"><i class="ti ti-map-pin me-1 text-warning"></i>'.e($facility->location).'</div>'
+                        : '';
+                    $description = $facility->description
+                        ? '<div class="small text-body-secondary mt-2" style="max-width:560px;white-space:normal;line-height:1.5">'.nl2br(e($facility->description)).'</div>'
+                        : '';
+
+                    return '<div style="min-width:260px;white-space:normal">'
+                        .'<div class="fw-semibold text-body">'.e($facility->name).'</div>'
+                        .$caption.$location.$description
+                        .'</div>';
+                })
+                ->editColumn('sort_order', function (Facility $facility) {
+                    if (! auth()->user()->can('edit facilities')) {
+                        return $facility->sort_order;
+                    }
+
+                    return sprintf(
+                        '<input type="number" class="form-control form-control-sm text-center input-sort-order" value="%d" data-id="%d" style="width:80px;margin:0 auto" min="0" aria-label="Sort order for %s">',
+                        $facility->sort_order,
+                        $facility->id,
+                        e($facility->name)
+                    );
+                })
                 ->addColumn('status', function (Facility $facility) {
                     $class = $facility->is_active ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger';
                     $label = $facility->is_active ? 'Active' : 'Inactive';
+
+                    if (! auth()->user()->can('edit facilities')) {
+                        return sprintf('<span class="badge %s py-2 px-3">%s</span>', $class, $label);
+                    }
 
                     return sprintf(
                         '<button type="button" class="btn-toggle-status badge %s border-0 py-2 px-3" data-id="%d">%s</button>',
@@ -57,7 +100,7 @@ class FacilityController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['image', 'status', 'action'])
+                ->rawColumns(['checkbox', 'image', 'information', 'sort_order', 'status', 'action'])
                 ->make(true);
         }
 
@@ -100,6 +143,55 @@ class FacilityController extends Controller
             'success' => true,
             'message' => 'Facility status updated successfully.',
             'is_active' => $updated->is_active,
+        ]);
+    }
+
+    public function batchStatus(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:facilities,id'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        Facility::whereIn('id', $validated['ids'])->get()
+            ->each->update(['is_active' => $validated['is_active']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $validated['is_active']
+                ? 'Selected facilities enabled successfully.'
+                : 'Selected facilities disabled successfully.',
+        ]);
+    }
+
+    public function batchClearSort(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:facilities,id'],
+        ]);
+
+        Facility::whereIn('id', $validated['ids'])->get()
+            ->each->update(['sort_order' => 0]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sort order reset for selected facilities.',
+        ]);
+    }
+
+    public function updateSort(Request $request, Facility $facility)
+    {
+        $validated = $request->validate([
+            'sort_order' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $this->facilityService->update($facility->id, $validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Sort order updated successfully.',
         ]);
     }
 
