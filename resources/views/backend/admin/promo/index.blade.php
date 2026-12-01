@@ -24,6 +24,14 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
+                    @can('create promo')
+                        <div class="d-flex justify-content-end mb-3">
+                            <a href="{{ route('admin.promo.create') }}" class="btn btn-primary">
+                                <i class="ti ti-plus me-1"></i>Add Promo
+                            </a>
+                        </div>
+                    @endcan
+
                     <div class="table-responsive">
                         <table id="table" class="table table-striped table-bordered text-nowrap align-middle">
                             <thead>
